@@ -1,0 +1,14 @@
+Mobius 2.2.4 · Windows x64
+
+本程序采用二进制分发。各权利人保留其权利，以下许可分别适用于对应组件。项目原有的 MIT 声明见 LICENSE。第三方许可中的使用、修改和再分发权利按原文执行。
+
+Magpie v0.1.6435 · MIT · https://github.com/yetone/magpie
+工作区内核及适配。保留 magpie.txt、Magpie-Dependencies.txt、Additional-Notices.txt、Go-Notices.txt 和 Go-Modules.txt 中的版权和许可。Go 工具链为 go1.26.8。Go 模块清单按构建元数据生成，另有四个本地替换模块收录于 Additional-Notices.txt。
+CC Switch v4.0.16 · MIT · https://github.com/farion1231/cc-switch
+构建时提取供应商预设，见 cc-switch.txt。
+YamlDotNet 16.3.0 · MIT · https://github.com/aaubry/YamlDotNet
+.NET 10 桌面和核心运行时 · MIT 及随附第三方声明，见 Microsoft.* 文件。
+Microsoft WebView2 SDK 1.0.3650.58 · BSD 三条款及随附声明，见 WebView2.txt 和 WebView2-Notice.txt。WebView2 Runtime 由系统单独提供。
+NSIS 3.04 安装程序 · 见 NSIS.txt。
+
+可选线路内核由用户自行获取。上游 mihomo v1.19.33 使用 GPLv3，源代码与许可见 https://github.com/MetaCubeX/mihomo/tree/v1.19.33 。
