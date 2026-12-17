@@ -2,7 +2,9 @@
 
 Mobius 是一款桌面 AI 工作台。用它管理本机项目、AI 客户端、模型、官方订阅、技能、MCP 服务和子代理。
 
-[下载最新版](https://github.com/mobiusj/Mobius/releases/latest) · [直接下载单文件版](https://github.com/mobiusj/Mobius/releases/latest/download/Mobius.exe) · [场景模板](templates/)
+[下载最新版](https://github.com/mobiusj/Mobius/releases/latest) · [直接下载单文件版](https://github.com/mobiusj/Mobius/releases/latest/download/Mobius.exe) · **[使用说明](GUIDE.md)** · [场景模板](templates/)
+
+第一次使用？从 [添加第一个项目](GUIDE.md#添加第一个项目) 开始，或先看 [配置账号和模型](GUIDE.md#配置账号和模型)。遇到启动、登录或工具问题时，查看 [常见问题](GUIDE.md#常见问题)。
 
 ## Mobius 3.0.0 · Windows x64
 
@@ -32,9 +34,9 @@ mihomo 按 GPLv3 分发。请同时下载 [对应源码](https://github.com/mobi
 
 ### 第一次继续项目
 
-1. 准备可运行的 Codex 或 Claude Code。打开 Home，选择「添加项目」，指定客户端及项目目录。
-2. 在「官方订阅」或「供应商」中配置需要的模型。在 Agent 中核对接入变更预览，在「资源库」中选择项目需要的工具。
-3. 返回 Home，点击「继续项目」，在终端核对工作目录后开始任务。离开前可在工作台查看验收结果。
+1. 确认能在终端启动 Codex 或 Claude Code。打开「Home → 最近项目 → 添加项目」，选择客户端，点击「选择目录 → 保存项目」。
+2. 点击「继续项目」，在打开的终端确认工作目录并提交任务。使用官方订阅或自定义 API 时，可按需[配置账号和模型](GUIDE.md#配置账号和模型)。
+3. 回到 Home 查看「本次任务」。核实回复和交付物后，点击「验收任务 → 确认完成」。[跟着示例完成第一次验收](GUIDE.md#完成第一次任务验收)
 
 程序默认在启动时和运行期间每 12 小时向 GitHub 查询正式版本，可在「设置 → 关于 Mobius」关闭。分享资源前请检查名称、正文和附件中涉及的个人信息。
 
