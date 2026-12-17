@@ -1,0 +1,22 @@
+{
+  "Version": 1,
+  "Resources": [
+    {
+      "Kind": "MCP",
+      "Name": "context7",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    },
+    {
+      "Kind": "MCP",
+      "Name": "fetch",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    }
+  ],
+  "Preferences": {}
+}

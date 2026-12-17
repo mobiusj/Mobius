@@ -1,0 +1,30 @@
+{
+  "Version": 1,
+  "Resources": [
+    {
+      "Kind": "MCP",
+      "Name": "context7",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    },
+    {
+      "Kind": "MCP",
+      "Name": "playwright",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    },
+    {
+      "Kind": "MCP",
+      "Name": "github",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    }
+  ],
+  "Preferences": {}
+}

@@ -1,4 +1,4 @@
-Mobius 2.2.4 · Windows x64
+Mobius 3.0.0 · Windows x64
 
 本程序采用二进制分发。各权利人保留其权利，以下许可分别适用于对应组件。项目原有的 MIT 声明见 LICENSE。第三方许可中的使用、修改和再分发权利按原文执行。
 
@@ -11,4 +11,4 @@ YamlDotNet 16.3.0 · MIT · https://github.com/aaubry/YamlDotNet
 Microsoft WebView2 SDK 1.0.3650.58 · BSD 三条款及随附声明，见 WebView2.txt 和 WebView2-Notice.txt。WebView2 Runtime 由系统单独提供。
 NSIS 3.04 安装程序 · 见 NSIS.txt。
 
-可选线路内核由用户自行获取。上游 mihomo v1.19.33 使用 GPLv3，源代码与许可见 https://github.com/MetaCubeX/mihomo/tree/v1.19.33 。
+独立线路进程 mihomo v1.19.35 · GPLv3 · 许可见 mihomo.txt。对应源码随同版发布附件 mihomo-v1.19.35.zip 提供，见 https://github.com/MetaCubeX/mihomo/tree/v1.19.35 。

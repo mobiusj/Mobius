@@ -1,0 +1,22 @@
+{
+  "Version": 1,
+  "Resources": [
+    {
+      "Kind": "MCP",
+      "Name": "playwright",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    },
+    {
+      "Kind": "MCP",
+      "Name": "chrome-devtools",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    }
+  ],
+  "Preferences": {}
+}

@@ -1,0 +1,22 @@
+{
+  "Version": 1,
+  "Resources": [
+    {
+      "Kind": "MCP",
+      "Name": "filesystem",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    },
+    {
+      "Kind": "MCP",
+      "Name": "memory",
+      "Agents": [
+        "codex",
+        "claude"
+      ]
+    }
+  ],
+  "Preferences": {}
+}

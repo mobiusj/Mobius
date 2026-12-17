@@ -1,21 +1,41 @@
 # Mobius · Windows x64
 
-Mobius 是一款桌面 AI 工作台，用于管理客户端、模型、订阅额度、Skills、MCP 服务和子代理。此仓库提供 Windows 安装包、更新和第三方许可资料。
+Mobius 是一款桌面 AI 工作台。用它管理本机项目、AI 客户端、模型、官方订阅、技能、MCP 服务和子代理。
 
-## 下载和更新
+[下载最新版](https://github.com/mobiusj/Mobius/releases/latest) · [直接下载单文件版](https://github.com/mobiusj/Mobius/releases/latest/download/Mobius.exe) · [场景模板](templates/)
 
-打开[最新正式版](https://github.com/mobiusj/Mobius/releases/latest)，在 Assets 中选择文件名含 Setup-x64 的安装程序，或下载单文件版 [Mobius.exe](https://github.com/mobiusj/Mobius/releases/latest/download/Mobius.exe)。系统需要 Windows 10 1809 或更高版本和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+## Mobius 3.0.0 · Windows x64
 
-Mobius 2.2.4 已预置本仓库作为更新源。程序默认在启动时及运行期间每 12 小时向 GitHub 查询最新正式版。可在「设置 → 关于 Mobius」手动检查或关闭自动检查。如果此前更改过更新源，请在同一页面将地址设为 `mobiusj/Mobius` 并保存。
+从最近项目回到上一次工作。选择项目后，可以在启动前核对目录、客户端、账号和工具，在完成后分别查看模型回复、工具结果与任务验收记录。
 
-收到托盘提醒后，保存工作，点击「下载并更新」。程序会验证发布签名、文件哈希和版本号，退出并重启。使用管理员权限或安装目录无法写入时，请退出托盘程序后运行新版安装包。也可登录 GitHub，选择 **Watch → Custom → Releases** 订阅通知。
+### 下载与升级
 
-## 可选线路功能
+- **安装版**　下载 `Mobius-3.0.0-Setup-x64.exe`，升级时选择原安装目录。
+- **单文件版**　下载 `Mobius.exe`，放到可写目录运行。手动替换前请保存工作，并在托盘菜单中退出旧版。
+- 使用 2.2.4 的用户可在「设置 → 关于 Mobius」检查更新。更新源为 `mobiusj/Mobius`。首次迁移时，请核对要导入的设置和客户端接入范围。
 
-需要线路功能时，在「Clash 线路」打开上游下载页，下载 [mihomo v1.19.33](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.33) 的 mihomo-windows-amd64-v1-v1.19.33.zip。解压后点击「选择内核」，选择其中的 EXE。升级自 2.2.3 的用户也需完成此步骤。
+支持 Windows 10 1809 及以上 x64 系统，需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。程序包含 .NET 桌面运行时。更新清单使用 RSA-PSS 和 SHA-256 签名。两个 EXE 均未加 Windows 发布者签名。
 
-## 版权和许可
+### 主要变化
 
-Mobius 以二进制形式分发。第三方组件和原有代码的许可与版权声明分别适用于其覆盖的部分。详见[组件清单](licenses/Components.txt)、[许可目录](licenses/)和每个版本的 Third-Party-Notices.zip。软件内也可通过「设置 → 关于 Mobius → 第三方开源许可」查阅。
+- 在 Home 添加 Codex 或 Claude Code 项目，按项目保存工作场景、查看环境差异和恢复点。
+- 查看订阅额度、重置时间和月费，按客户端分配技能、MCP 服务和子代理。
+- 从托盘继续项目、切换隐私模式。在网关查看近期请求、并发、首字响应和故障切换。
+- 插件市场、MCP 推荐及技能库保留 Magpie 社区、资源名和仓库的原始署名，方便核对来源。
+- 内置独立运行的 mihomo v1.19.35，支持订阅、线路选择和单节点测速。
 
-[更新验证公钥](UpdateKey.pem)用于校验 SHA256SUMS.txt.sig。发布签名采用 RSA-PSS 和 SHA-256。
+### 校验和第三方许可
+
+校验文件为 `SHA256SUMS.txt` 和 `SHA256SUMS.txt.sig`，公钥见 [UpdateKey.pem](https://github.com/mobiusj/Mobius/blob/main/UpdateKey.pem)。Mobius 自有程序以闭源二进制分发。原有 MIT 代码与第三方组件保留各自的授权和版权声明，详见 [Third-Party-Notices.zip](https://github.com/mobiusj/Mobius/releases/download/v3.0.0/Third-Party-Notices.zip)。
+
+mihomo 按 GPLv3 分发。请同时下载 [对应源码](https://github.com/mobiusj/Mobius/releases/download/v3.0.0/mihomo-v1.19.35.zip) 和 [依赖源码及构建材料](https://github.com/mobiusj/Mobius/releases/download/v3.0.0/mihomo-v1.19.35-build.zip)。构建说明见构建材料内的 README.md。
+
+### 第一次继续项目
+
+1. 准备可运行的 Codex 或 Claude Code。打开 Home，选择「添加项目」，指定客户端及项目目录。
+2. 在「官方订阅」或「供应商」中配置需要的模型。在 Agent 中核对接入变更预览，在「资源库」中选择项目需要的工具。
+3. 返回 Home，点击「继续项目」，在终端核对工作目录后开始任务。离开前可在工作台查看验收结果。
+
+程序默认在启动时和运行期间每 12 小时向 GitHub 查询正式版本，可在「设置 → 关于 Mobius」关闭。分享资源前请检查名称、正文和附件中涉及的个人信息。
+
+[组件清单](licenses/Components.txt) · [许可目录](licenses/) · [更新验证公钥](UpdateKey.pem)
