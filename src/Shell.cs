@@ -12,6 +12,11 @@ namespace Mobius;
 
 public partial class App : Application
 {
+#if MOBIUS_COMPAT
+    internal static bool CompatibilityBuild => true;
+#else
+    internal static bool CompatibilityBuild => false;
+#endif
     readonly bool startDesktop;
     readonly string? isolatedDirectory;
     public App() : this(true) { }
@@ -33,10 +38,13 @@ public partial class App : Application
         if(!startDesktop)return;
         if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,17763))
         {
-            MessageBox.Show("Mobius 需要 Windows 10 1809 或更新版本。","Mobius");
-            Shutdown();
+            if(e.Args is not ["--self-test"])
+                MessageBox.Show("Mobius 需要 64 位 Windows 10 1809（内部版本 17763）或更新版本。按 Win+R 输入 winver 可查看版本。","Mobius");
+            Shutdown(3);
             return;
         }
+        if(CompatibilityBuild)
+            RenderOptions.ProcessRenderMode=System.Windows.Interop.RenderMode.SoftwareOnly;
         if(e.Args is ["agent-disconnect-dry-run",var client])
         {
             Shutdown(DesktopEngine.Preview(client));
@@ -84,15 +92,19 @@ public partial class App : Application
     [System.Runtime.Versioning.SupportedOSPlatform("windows10.0.17763")]
     async Task VerifyRelease()
     {
-        var folder=Directory.CreateTempSubdirectory("MobiusCheck-").FullName;
-        LocalNetwork.Folder=Path.Combine(folder,"Network");
-        Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER",Path.Combine(folder,"Mobius","Browser"));
-        var window=new Shell(false) {IsolatedDirectory=folder,PreviewData=true,ShowInTaskbar=false,ShowActivated=false,
-            WindowStartupLocation=WindowStartupLocation.Manual,Left=-10000,Top=-10000};
-        int code=10;
+        int code=18;
+        Shell? window=null;
         try
         {
+            var folder=Directory.CreateTempSubdirectory("MobiusCheck-").FullName;
+            LocalNetwork.Folder=Path.Combine(folder,"Network");
+            Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER",Path.Combine(folder,"Mobius","Browser"));
+            code=10;
+            window=new Shell(false) {IsolatedDirectory=folder,PreviewData=true,ShowInTaskbar=false,ShowActivated=false,
+                WindowStartupLocation=WindowStartupLocation.Manual,Left=-10000,Top=-10000};
             window.Show();
+            if(CompatibilityBuild && RenderOptions.ProcessRenderMode!=System.Windows.Interop.RenderMode.SoftwareOnly)
+                throw new InvalidOperationException();
             window.data.Time=DateTime.Now;
             window.page="配置";
             window.Render();
@@ -108,9 +120,11 @@ public partial class App : Application
                 using var file=new FileStream(Path.Combine(config.FullName,"settings.json"),FileMode.CreateNew,FileAccess.Write);
                 JsonSerializer.Serialize(file,new {port,noAccountDiscovery=true,noWSLAgents=true});
             }
-            await window.StartWorkspace();
+            code=17;
             var environment=await window.BrowserEnvironment();
             if(!Path.GetFullPath(environment.UserDataFolder).StartsWith(folder+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException();
+            code=14;
+            await window.StartGateway();
             code=11;
             await window.NavigateManager("agents");
             if(await window.ManagerBrowser!.ExecuteScriptAsync("view==='agents'")!="true")throw new InvalidDataException();
@@ -125,8 +139,9 @@ public partial class App : Application
             if(!File.Exists(Path.Combine(AppContext.BaseDirectory,"licenses","Go-Notices.txt")))throw new InvalidDataException();
             code=0;
         }
+        catch(Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException) { code=16; }
         catch(Exception) { /* The exit code identifies the failed stage. */ }
-        finally { window.Close(); Shutdown(code); }
+        finally { window?.Close(); Shutdown(code); }
     }
 }
 
@@ -355,7 +370,7 @@ public partial class Shell : Window
 
     internal Shell(bool start = true)
     {
-        Title = "Mobius";
+        Title = App.CompatibilityBuild ? "Mobius 兼容版" : "Mobius";
         Width = Math.Min(1220,SystemParameters.WorkArea.Width);
         Height = Math.Min(830,SystemParameters.WorkArea.Height);
         MinWidth = 780;
@@ -492,8 +507,10 @@ public partial class Shell : Window
     internal async Task StartWorkspace()
     {
         // Establish the shared browser profile before the native runtime starts.
-        try { await BrowserEnvironment(); }
-        catch(Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException) { Notify("工作区需要安装 Microsoft Edge WebView2 运行时。"); }
+        try { await BrowserEnvironment().WaitAsync(TimeSpan.FromSeconds(20)); }
+        catch(Microsoft.Web.WebView2.Core.WebView2RuntimeNotFoundException) { Notify("管理页需要 Microsoft Edge WebView2 运行时，请安装后重启 Mobius。"); }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or TimeoutException or System.Runtime.InteropServices.COMException)
+        { Notify("内嵌网页初始化失败或超时。请检查 WebView2 和本机用户目录权限，稍后再打开管理页。"); }
         await StartGateway();
     }
 

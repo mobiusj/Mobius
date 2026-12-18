@@ -101,7 +101,8 @@ public partial class Shell
         if(environmentTask==null || environmentTask.IsFaulted)
         {
             var folder=Directory.CreateDirectory(BrowserFolder).FullName;
-            environmentTask=CoreWebView2Environment.CreateAsync(null,folder);
+            var options=App.CompatibilityBuild ? new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments="--disable-gpu" } : null;
+            environmentTask=CoreWebView2Environment.CreateAsync(null,folder,options);
         }
         return environmentTask;
     }
@@ -111,7 +112,7 @@ public partial class Shell
     };
 
     string BrowserAppearance() =>
-        $"window.mobiusAppearance?.({JsonSerializer.Serialize(prefs.Dark)},{JsonSerializer.Serialize(prefs.ReduceMotion || !SystemParameters.ClientAreaAnimation)});";
+        $"window.mobiusAppearance?.({JsonSerializer.Serialize(prefs.Dark)},{JsonSerializer.Serialize(ReduceMotion)});";
 
     void BeginWorkspace(string title)
     {
@@ -232,7 +233,7 @@ public partial class Shell
             if(current!=generation)return;
             web.Visibility=Visibility.Collapsed;
             workspaceMessage.Visibility=Visibility.Visible;
-            workspaceMessage.Text=e is WebView2RuntimeNotFoundException ? "系统缺少网页运行时。" : "管理页载入失败，刷新后重试。";
+            workspaceMessage.Text=e is WebView2RuntimeNotFoundException ? "请安装 Microsoft Edge WebView2 运行时并重启 Mobius。" : "管理页载入失败，刷新后重试。";
             throw;
         }
         finally { if(navigating==current)navigating=0; }

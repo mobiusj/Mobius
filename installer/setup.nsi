@@ -44,9 +44,17 @@ SetCompress off
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
-    MessageBox MB_ICONSTOP "请使用 Windows 10 或更高版本的 64 位系统。" /SD IDOK
+    MessageBox MB_ICONSTOP "请使用 64 位 Windows 10 或更高版本。" /SD IDOK
+    SetErrorLevel 3
     Abort
   ${EndIf}
+!ifndef LEGACY
+  ${IfNot} ${AtLeastBuild} 17763
+    MessageBox MB_ICONSTOP "Mobius 需要 Windows 10 1809（内部版本 17763）或更高版本。按 Win+R 输入 winver 可查看版本。" /SD IDOK
+    SetErrorLevel 3
+    Abort
+  ${EndIf}
+!endif
 FunctionEnd
 
 Function DesktopLink

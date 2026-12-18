@@ -64,7 +64,7 @@ public partial class Shell
         void Animate()
         {
             tilt.BeginAnimation(AxisAngleRotation3D.AngleProperty,null);
-            if (!view.IsVisible || prefs.ReduceMotion || !SystemParameters.ClientAreaAnimation) return;
+            if (!view.IsVisible || ReduceMotion) return;
             var motion = new DoubleAnimation(once ? -8 : -14,once ? 352 : 20,TimeSpan.FromSeconds(once ? 1 : 2.6)) {
                 AutoReverse = !once, RepeatBehavior = once ? new RepeatBehavior(1) : RepeatBehavior.Forever,
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
@@ -96,7 +96,7 @@ public partial class Shell
                     line.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,incoming ? "Muted" : "Blue");
                     layer.Children.Add(line);
                 }
-                if (prefs.ReduceMotion || !SystemParameters.ClientAreaAnimation) continue;
+                if (ReduceMotion) continue;
                 var move = new TranslateTransform();
                 var dot = new System.Windows.Shapes.Ellipse { Width = 5, Height = 5, HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0,-2,0,0),RenderTransform = move };

@@ -65,6 +65,59 @@ partial class Checks
         await home.NavigateManager("plugins");
         home.UpdateLayout();
         Check(Action("本次允许")!=null && Action("撤回访问")==null,"leaving the page ends directory access");
+        Action("一直允许")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
+        await Task.Delay(150);
+        await home.NavigateManager("agents");
+        await home.NavigateManager("plugins");
+        await Task.Delay(350);
+        home.UpdateLayout();
+        Check(Action("撤回访问")!=null && Action("一直允许")==null &&
+            await web.ExecuteScriptAsync("!!document.querySelector('#view-plugins [data-seg=discover].on')")=="true",
+            "remembered plugin access restores discovery after navigation");
+        Action("撤回访问")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
+        await home.NavigateManager("agents");
+        await home.NavigateManager("plugins");
+        home.UpdateLayout();
+        Check(Action("一直允许")!=null && Action("撤回访问")==null,
+            "revocation survives reopening the plugin directory");
+    }
+
+    static async Task LibraryDiscovery(Shell home)
+    {
+        var web=home.ManagerBrowser!;
+        var searches=0;
+        web.CoreWebView2.WebResourceRequested+=(_,args)=> {
+            var url=new Uri(args.Request.Uri);
+            if(url.AbsolutePath!="/api/library/market/skills" || url.Query!="?q=fixture")return;
+            searches++;
+            var body=new MemoryStream(System.Text.Encoding.UTF8.GetBytes("""{"items":[]}"""));
+            args.Response=web.CoreWebView2.Environment.CreateWebResourceResponse(body,200,"OK","Content-Type: application/json");
+        };
+        async Task Cards(string kind)
+        {
+            var query=$"document.querySelectorAll('#view-library .mk[data-market={kind}] .mk-card:not(.mk-skel)').length > 5";
+            for(int i=0;i<120 && await web.ExecuteScriptAsync(query)!="true";i++)await Task.Delay(40);
+            Check(await web.ExecuteScriptAsync(query)=="true","offline recommendations visible for "+kind);
+        }
+        foreach(var kind in new[]{"mcp","skills"})
+        {
+            await web.ExecuteScriptAsync($"document.querySelector('#view-library [data-seg={kind}]')?.click()");
+            await Cards(kind);
+        }
+        foreach(var kind in new[]{"pi","claude"})
+        {
+            await web.ExecuteScriptAsync($"window.pickCount=0;void api('library/market/{kind}?q=').then(r=>window.pickCount=r.items.length)");
+            for(int i=0;i<100 && await web.ExecuteScriptAsync("window.pickCount>5")!="true";i++)await Task.Delay(30);
+            Check(await web.ExecuteScriptAsync("window.pickCount>5")=="true","offline catalog available for "+kind);
+        }
+        await web.ExecuteScriptAsync("window.inputPick=document.querySelector('[data-lib=market-skills]');inputPick.value='fixture';inputPick.oninput()");
+        await Task.Delay(450);
+        Check(searches==0,"typing a draft does not contact the directory");
+        await web.ExecuteScriptAsync("document.querySelector('.mk[data-market=skills] .mobius-search').click()");
+        for(int i=0;i<100 && await web.ExecuteScriptAsync("!!document.querySelector('.mk[data-market=skills] .mk-msg')")!="true";i++)await Task.Delay(30);
+        Check(searches==1,"explicit search submits the query once");
+        await web.ExecuteScriptAsync("inputPick.value='';inputPick.oninput()");
+        await Cards("skills");
     }
 
     static async Task ConsentWorkspace(string folder, Shell home, Func<Shell> reopen)
@@ -95,6 +148,7 @@ partial class Checks
             await home.NavigateManager(key);
             await Task.Delay(380);
             if(key=="plugins")await PluginConsent(home);
+            if(key=="library")await LibraryDiscovery(home);
             var selected = key=="subscriptions" ? "providers" : key;
             Check(await home.ManagerBrowser!.ExecuteScriptAsync("view==='"+selected+"'")=="true", "local view opens "+key);
         }

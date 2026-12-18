@@ -105,9 +105,9 @@ partial class Checks
         }
         finally { hint.IsOpen=false; }
         using var menu=shell.BuildTrayMenu();
-        Check(menu.Items.Cast<Forms.ToolStripItem>().Any(i=>i.Text=="关于与更新    ·    3.1.0") &&
-            System.IO.File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory,"licenses","Components.txt")).First()=="Mobius 3.1.0 · Windows x64",
-            "tray and bundled license identify Mobius 3.1.0");
+        Check(menu.Items.Cast<Forms.ToolStripItem>().Any(i=>i.Text==$"关于与更新    ·    {Updates.Current}") &&
+            System.IO.File.ReadLines(System.IO.Path.Combine(AppContext.BaseDirectory,"licenses","Components.txt")).First()==$"Mobius {Updates.Current} · Windows x64",
+            $"tray and bundled license identify Mobius {Updates.Current}");
         var more=menu.Items.OfType<Forms.ToolStripMenuItem>().Single(item=>item.Text=="常用页面");
         var sub=more.DropDown;
         void Press(Forms.Keys key)

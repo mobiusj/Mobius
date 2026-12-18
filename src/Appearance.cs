@@ -6,6 +6,7 @@ public partial class Shell
 {
     sealed record Appearance(bool? Dark = null, bool ReduceMotion = false);
     Appearance prefs = new();
+    bool ReduceMotion => App.CompatibilityBuild || prefs.ReduceMotion || !SystemParameters.ClientAreaAnimation;
     string AppearanceFile => Path.Combine(Vault, "appearance.dat");
     bool workspaceDark;
 
@@ -58,11 +59,12 @@ public partial class Shell
         Choice("浅色", false);
         Choice("深色", true);
         Choice("跟随工作区", null);
-        var motion = Switch("减少动效", prefs.ReduceMotion,
+        var motion = Switch("减少动效", App.CompatibilityBuild || prefs.ReduceMotion,
             () => Apply(prefs with { ReduceMotion = !prefs.ReduceMotion }, "减少动效"));
+        motion.IsEnabled = !App.CompatibilityBuild;
         controls["减少动效"] = motion;
         var options = Stack(Pair(Txt("主题", 18, "Ink", true), Txt("当前主题 · " + (darkTheme ? "深色" : "浅色"), 12, "Muted")),
-            choices, Line("减少动效", "将无限环和流向动画切换为静态图形。", motion),
+            choices, Line("减少动效", App.CompatibilityBuild ? "兼容版固定使用静态图形。" : "将无限环和流向动画切换为静态图形。", motion),
             Line("搜索功能和资源", "", Btn("打开搜索", Search, "link")),
             Line("快捷面板", "", Btn("打开面板", Quick, "link")),
             Line("刷新当前页面", "", Btn("刷新", () => _ = Reload(), "link")));

@@ -117,7 +117,7 @@ public partial class Shell
                 ink.Children.Add(label);
             }
         };
-        if (!prefs.ReduceMotion && SystemParameters.ClientAreaAnimation)
+        if (!ReduceMotion)
             ink.Loaded += (_, _) => ink.BeginAnimation(OpacityProperty, new DoubleAnimation(.55, 1, TimeSpan.FromMilliseconds(140)));
         return Stack(readout, plot);
     }

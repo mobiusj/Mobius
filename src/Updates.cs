@@ -194,6 +194,12 @@ public partial class Shell
             if(available is {} item)Open($"https://github.com/{updateSource}/releases/tag/{item.Tag}");
         },"link");
         var install=Btn("下载并更新",()=>_=InstallLatest(),"primary");
+        // The single-file updater copies only the executable, without the folder runtime.
+        if(App.CompatibilityBuild)
+        {
+            install.Visibility=Visibility.Collapsed;
+            view.Content="查看新版（兼容版需整包更新）";
+        }
         var actions=Row(view,install);
         var logo=Infinity(52);
         logo.Margin=new Thickness(0,0,12,0);

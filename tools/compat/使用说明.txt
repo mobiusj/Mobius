@@ -1,0 +1,14 @@
+Mobius 3.1.1 兼容版 · Windows x64
+
+1. 按 Win+R 输入 winver，确认是 Windows 10 1809（内部版本 17763）或更新的 64 位系统。
+2. 右键 ZIP 选择“全部提取”，解压到新的本地文件夹，请保留所有子目录。不要单独复制 Mobius.exe。
+3. 如果已有 Mobius 正在运行，请先保存工作并在托盘选择“退出 Mobius”。双击解压目录中的 Mobius.exe。
+
+本版自带 .NET，使用软件渲染和静态图形。与普通版共享当前 Windows 账户的 Mobius 配置。普通启动会运行本机服务。更新时请下载新的完整兼容包，解压到新目录，不要覆盖安装目录。
+
+遇到闪退或白屏，双击“启动自检.cmd”。自检在临时工作区检查主窗口、网关和网页组件，不能验证个人配置。请记录 Windows 版本、提示和自检代码。若自检通过而正常启动失败，请保留原配置，并记录有无托盘图标、是否出现报错。
+
+管理页和部分面板需要 Microsoft Edge WebView2 Runtime。缺少时请从微软官网下载 Evergreen 运行时并安装，随后重新打开 Mobius。
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+此包未经 Windows 发布者签名。请仅使用可信来源，勿关闭安全防护。第三方许可见 licenses 目录。

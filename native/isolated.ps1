@@ -165,14 +165,51 @@ Edit-EngineFile 'fx/fx.go' @{
     'recent := !failed.IsZero() && time.Since(failed) < retryAfter'='recent := true'
     'if r.Stale() && refreshing.TryLock() {'='if false && r.Stale() && refreshing.TryLock() {'
 }
-# Opening the local library must not automatically search remote marketplaces.
+# Browse the shipped catalogs offline. Only submit a nonempty search on Enter.
+Edit-EngineFile 'library/market.go' @{
+    'for _, e := range popularSkills() {'='var popularList []skillsShEntry
+    if q == "" {
+        if err := json.Unmarshal(skillsSnapshot(), &popularList); err != nil { return nil, err }
+    } else { popularList = popularSkills() }
+    for _, e := range popularList {'
+}
+Edit-EngineFile 'library/pimarket.go' @{
+    'for _, p := range popularPi() {'='var popularList []piListed
+    if q == "" {
+        if err := json.Unmarshal(piSnapshot(), &popularList); err != nil { return nil, err }
+    } else { popularList = popularPi() }
+    for _, p := range popularList {'
+}
+Edit-EngineFile 'library/market_claude.go' @{
+    'list, err := claudeMarketList()'='if strings.TrimSpace(q) == "" { return parseClaudeMarket(claudeSnapshot()) }
+    list, err := claudeMarketList()'
+}
 Edit-EngineFile 'gui/assets/plugins/library/client.js' @{
-    'if (!m.items && !m.loading) queueMicrotask(() => fetchMarket(kind));'=''
-    'm.timer = setTimeout(() => fetchMarket(kind), 320);'=''
-    'if (!m.items) {
-      for (let i = 0; i < 6; i++) {'='if (!m.items && !m.loading) { note.textContent = "按 Enter 搜索在线目录"; return; }
-    if (!m.items) {
-      for (let i = 0; i < 6; i++) {'
+    'if (!m.items && !m.loading) queueMicrotask(() => fetchMarket(kind));'='queueMicrotask(() => { if (!m.items && !m.loading && box.isConnected) fetchMarket(kind, ""); });'
+    'async function fetchMarket(kind) {'='async function fetchMarket(kind, query = market[kind].submitted || "") {
+    market[kind].submitted = query;'
+    'encodeURIComponent(m.q.trim())'='encodeURIComponent(query)'
+    'const users = kind === "mcp" ? askServerUsers() : null;'='const users = null; // No plugin directory requests from the library.'
+    'm.timer = setTimeout(() => fetchMarket(kind), 320);'='if (!q && m.submitted) fetchMarket(kind, "");'
+    'else if (e.key === "Enter") { clearTimeout(m.timer); fetchMarket(kind); }'='else if (e.key === "Enter" && !e.isComposing) { clearTimeout(m.timer); fetchMarket(kind, inp.value.trim()); }'
+    'await fetchMarket("mcp");'='await fetchMarket("mcp", "");'
+    'm.items = r.items || [];'='m.items = r.items || [];
+      if (!query) for (const x of m.items) { x.icon = ""; x.localPick = true; }'
+    'async function describeSkills() {'='async function describeSkills() {
+    if (!market.skills.submitted) return;'
+    'x.description ? "" : " wait"'='x.description || x.localPick ? "" : " wait"'
+    'const own = x.featured ? t(x.description || "") : "";'='const own = x.featured ? t(x.description || "") : "";
+    if (x.localPick && cls.startsWith("mk-desc")) {
+      p.textContent = own || x.description || x.skillId || "";
+      if (title) p.title = p.textContent;
+      return p;
+    }'
+    'const q = m.q.trim();
+    box.classList.toggle("loading", m.loading);'='const q = m.submitted || "";
+    box.classList.toggle("loading", m.loading);'
+    'note.textContent = q && m.items ?'='note.textContent = !q ? "内置推荐" : m.items ?'
+    'find.append(glyph(GLYPH.search, "lib-mini"), inp, el("span", "mk-spin"));'='find.append(glyph(GLYPH.search, "lib-mini"), inp, el("span", "mk-spin"),
+      button("在线搜索", "text mobius-search", () => fetchMarket(kind, inp.value.trim())));'
 }
 Edit-EngineFile 'appdir/appdir.go' @{
     'func Portable() string {'='func Portable() string { return "" }; func upstreamPortable() string {'

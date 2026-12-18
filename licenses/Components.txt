@@ -1,4 +1,4 @@
-Mobius 3.1.0 · Windows x64
+Mobius 3.1.1 · Windows x64
 
 Mobius 项目源码按根目录 LICENSE 的 MIT 条款提供。各权利人保留其权利，以下许可分别适用于对应组件。项目原有的 MIT 声明见 LICENSE。第三方许可中的使用、修改和再分发权利按原文执行。
 

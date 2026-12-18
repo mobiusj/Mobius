@@ -7,7 +7,7 @@ public partial class Shell
     (double Time, DrawingImage? Frame) silkPosition;
     Action? releaseSilk;
     bool drawingSilk;
-    bool StaticSilk => prefs.ReduceMotion || !SystemParameters.ClientAreaAnimation;
+    bool StaticSilk => ReduceMotion;
 
     Image WorkspaceSilk()
     {

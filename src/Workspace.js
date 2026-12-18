@@ -166,16 +166,7 @@
   }
   system.addEventListener('change',theme);
   let last;
-  // This note is owned by the desktop adapter. Upstream copies it to the
-  // title before the normal observer skips third-party marketplace cards.
-  function cleanMarketHints() {
-    for (const hint of document.querySelectorAll('#view-library .mk[data-market] > .row-head > .mk-note')) {
-      if (hint.textContent === '按 Enter 搜索在线目录') hint.textContent = '搜索在线目录';
-      if (hint.title === '按 Enter 搜索在线目录') hint.removeAttribute('title');
-    }
-  }
   function reflect() {
-    if (typeof view === 'string' && view === 'library') cleanMarketHints();
     if (new URLSearchParams(location.search).get('mode') === 'panel') return;
     if (typeof view === 'string' && view !== last) {
       last = view;
@@ -370,7 +361,7 @@
           throw error;
         }
       }
-      if (!session || view !== 'plugins') throw new Error('请先允许本次访问在线插件目录。');
+      if (!session || view !== 'plugins') throw new Error('请先允许访问在线插件目录。');
       const current = session.signal;
       const result = await localApi(path, body, heads, signal ? AbortSignal.any([signal,current]) : current);
       current.throwIfAborted();
@@ -409,6 +400,7 @@
       body .mk-card .mk-icon[data-placeholder]::before {content:attr(data-placeholder);z-index:0;pointer-events:none}
       body .mk-icon.mono::before, body .mk-icon:has(img[data-loaded])::before {content:none!important}
       body .mk-icon img {background:transparent}
+      .mk-find .mobius-search {flex:none;white-space:nowrap;color:var(--accent);padding:4px 8px}
       .mobius-discovery:not([hidden]) {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
       .mobius-discovery [role=status] {flex:1 1 260px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
       .mobius-discovery button {color:var(--accent);background:var(--pill)}

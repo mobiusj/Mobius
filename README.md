@@ -6,7 +6,15 @@ Windows x64 上的 AI 工作台。你可以用同一份项目配置切换 Codex 
 
 ![Mobius 首页，左侧为请求趋势，右侧为工作空间和额度，下方是最近项目与资源数量](images/home.png)
 
-## 3.1.0 源码版
+## Mobius 3.1.1
+
+本版修复 Skills 和 MCP 内置推荐不显示的问题。进入「资源库 → 资源管理」即可浏览推荐，输入关键词后点「在线搜索」或按 Enter。详见[更新日志](CHANGELOG.md)。
+
+在 [GitHub Releases](https://github.com/mobiusj/Mobius/releases) 选择 Windows x64 版本。通常下载安装包，免安装可选单文件 Mobius.exe。遇到单文件启动失败或白屏，可试用兼容包，全部解压后双击目录内的 Mobius.exe，保留其余文件。兼容版升级需要重新下载完整 ZIP。
+
+最低系统版本为 Windows 10 1809（内部版本 17763）。内嵌网页需要 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+
+## 从源码构建
 
 本次提供可自行编译的项目源码和示例。下载仓库的 ZIP，解压到较短的本地路径，按 [构建说明](BUILDING.md) 准备工具。PowerShell 7 终端中，从仓库根目录运行以下命令。
 
