@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 "%SystemRoot%\System32\chcp.com" 65001 >nul
-echo Mobius 3.1.1 x64
+echo Mobius 3.1.2 x64
 ver
 set "rc=3"
 if not exist "%SystemRoot%\SysWOW64\kernel32.dll" goto unsupported

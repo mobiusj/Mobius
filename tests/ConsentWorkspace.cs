@@ -34,8 +34,21 @@ partial class Checks
     static async Task PluginConsent(Shell home)
     {
         home.UpdateLayout();
-        Button? Action(string label) => Find<Button>(home).FirstOrDefault(b=>b.IsVisible && b.Content as string==label);
-        Check(Action("本次允许") is {Focusable:true} && Action("撤回访问")==null, "plugin discovery opens offline with keyboard consent");
+        void NoBanner() => Check(!Find<Button>(home).Any(b=>b.IsVisible && b.Content is "本次允许" or "一直允许" or "撤回访问"),
+            "plugin page has no consent banner");
+        void Toggle(bool expected)
+        {
+            foreach(var label in new[]{"设置","外部访问"})
+            {
+                Find<Button>(home).First(b=>b.IsVisible && (b.Content as string==label || System.Windows.Automation.AutomationProperties.GetName(b)==label))
+                    .RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
+                home.UpdateLayout();
+            }
+            var control=Find<CheckBox>(home).Single(x=>x.IsVisible && System.Windows.Automation.AutomationProperties.GetName(x)=="一直允许在线插件目录");
+            Check(control.IsChecked==expected,"settings reflect the saved directory permission");
+            control.RaiseEvent(new System.Windows.RoutedEventArgs(CheckBox.ClickEvent));
+        }
+        NoBanner();
         var web=home.ManagerBrowser!;
         Check(await web.ExecuteScriptAsync("!!document.querySelector('#view-plugins [data-sub=installed].on')")=="true",
             "installed plugin management remains available without directory permission");
@@ -43,42 +56,28 @@ partial class Checks
         int count=0;
         core.WebResourceRequested+=(_,args)=> {
             if(args.Response!=null || new Uri(args.Request.Uri).AbsolutePath is not
-                ("/api/plugins/listings" or "/api/plugins/github" or "/api/plugins/counts" or "/api/plugins/npm"))return;
+                ("/api/plugins/agents" or "/api/plugins/listings" or "/api/plugins/github" or "/api/plugins/counts" or "/api/plugins/npm"))return;
             count++;
             var body=new MemoryStream(System.Text.Encoding.UTF8.GetBytes("{}"));
             args.Response=core.Environment.CreateWebResourceResponse(body,200,"OK","Content-Type: application/json");
         };
-        Action("本次允许")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
-        for(int i=0; i<100 && count==0; i++)await Task.Delay(20);
-        home.UpdateLayout();
-        Check(count>0 && Action("撤回访问")!=null,"opt-in permits isolated directory responses");
-        Action("撤回访问")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
-        await Task.Delay(100);
+        Toggle(false);
+        await home.NavigateManager("plugins");
+        for(int i=0; i<100 && count==0; i++)await Task.Delay(30);
+        Check(count>0,"saved permission permits isolated directory responses");
+        await home.NavigateManager("agents");
+        await home.NavigateManager("plugins");
+        await Task.Delay(400);
+        NoBanner();
+        Check(await web.ExecuteScriptAsync("!!document.querySelector('#view-plugins [data-seg=discover].on')")=="true",
+            "saved permission opens discovery after navigation");
+        Toggle(true);
         var before=count;
+        await home.NavigateManager("plugins");
         await web.ExecuteScriptAsync("void window.loadPlugins()");
         await Task.Delay(350);
-        home.UpdateLayout();
-        Check(Action("本次允许")!=null && before==count,"revocation blocks plugin directory refresh");
-        Action("本次允许")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
-        await Task.Delay(100);
-        await home.NavigateManager("agents");
-        await home.NavigateManager("plugins");
-        home.UpdateLayout();
-        Check(Action("本次允许")!=null && Action("撤回访问")==null,"leaving the page ends directory access");
-        Action("一直允许")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
-        await Task.Delay(150);
-        await home.NavigateManager("agents");
-        await home.NavigateManager("plugins");
-        await Task.Delay(350);
-        home.UpdateLayout();
-        Check(Action("撤回访问")!=null && Action("一直允许")==null &&
-            await web.ExecuteScriptAsync("!!document.querySelector('#view-plugins [data-seg=discover].on')")=="true",
-            "remembered plugin access restores discovery after navigation");
-        Action("撤回访问")!.RaiseEvent(new System.Windows.RoutedEventArgs(Button.ClickEvent));
-        await home.NavigateManager("agents");
-        await home.NavigateManager("plugins");
-        home.UpdateLayout();
-        Check(Action("一直允许")!=null && Action("撤回访问")==null,
+        NoBanner();
+        Check(before==count && await web.ExecuteScriptAsync("!!document.querySelector('#view-plugins [data-sub=installed].on')")=="true",
             "revocation survives reopening the plugin directory");
     }
 
@@ -103,6 +102,10 @@ partial class Checks
         {
             await web.ExecuteScriptAsync($"document.querySelector('#view-library [data-seg={kind}]')?.click()");
             await Cards(kind);
+            await web.ExecuteScriptAsync("document.querySelector('.mk[data-market]')?.scrollIntoView()");
+            const string icons="document.querySelectorAll('.mk[data-market] .mk-card .mk-icon img[src*=apple-touch-icon]').length>0 && [...document.querySelectorAll('.mk[data-market] .mk-card .mk-icon')].every(e=>!e.textContent.trim() && e.querySelector('img,svg')) && document.querySelector('.mk[data-market] .mk-card .mk-icon img')?.naturalWidth>0";
+            for(int i=0;i<80 && await web.ExecuteScriptAsync(icons)!="true";i++)await Task.Delay(40);
+            Check(await web.ExecuteScriptAsync(icons)=="true","Magpie artwork and graphical fallbacks for "+kind);
         }
         foreach(var kind in new[]{"pi","claude"})
         {
@@ -122,6 +125,7 @@ partial class Checks
 
     static async Task ConsentWorkspace(string folder, Shell home, Func<Shell> reopen)
     {
+        Desk.Save(Path.Combine(folder,"Mobius","Private","plugin-directory.dat"),false);
         home.StartUpdates(TimeSpan.FromMilliseconds(160));
         await home.StartWorkspace();
         var link = await home.StartGateway();

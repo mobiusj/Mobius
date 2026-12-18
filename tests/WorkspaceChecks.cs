@@ -19,11 +19,25 @@ partial class Checks
             var dir=Directory.CreateDirectory(Path.Combine(config,"library","skills",name));
             File.WriteAllText(Path.Combine(dir.FullName,"SKILL.md"),$"---\nname: {name}\ndescription: 示例文档整理\n---\n合成技能");
         }
+        Desk.Save(Path.Combine(folder,"Mobius","Private","plugin-directory.dat"),false);
         home.Width=1220;
         home.Height=820;
         await home.StartWorkspace();
         await home.NavigateManager("plugins");
         var web=home.ManagerBrowser!;
+        void CheckBrowserCorners()
+        {
+            var size=web.PointToScreen(new Point(web.ActualWidth,web.ActualHeight))-web.PointToScreen(new Point());
+            int w=(int)Math.Round(size.X), h=(int)Math.Round(size.Y);
+            var region=CreateRectRgn(0,0,0,0);
+            try
+            {
+                bool Hit(int x,int y)=>PtInRegion(region,x,y);
+                Check(GetWindowRgn(web.Handle,region)>0 && !Hit(1,1) && !Hit(w-2,1) && !Hit(1,h-2) && !Hit(w-2,h-2)
+                    && Hit(w/2,2) && Hit(w/2,h-3) && Hit(2,h/2) && Hit(w-3,h/2),"rounded WebView corners and intact edges at "+home.Width);
+            }
+            finally { DeleteObject(region); }
+        }
         async Task Wait(string condition, string description)
         {
             for(int i=0;i<100;i++)
@@ -64,6 +78,7 @@ partial class Checks
         await Click(".uf-sheet .bar button:not(.primary)");
         await Wait("!document.querySelector('.uf-sheet')?.offsetWidth", "completed initial feature selection");
         await Capture("plugins-light");
+        CheckBrowserCorners();
         const string remove="#view-plugins .pm-row button.text.quiet:last-child";
         await Click(remove);
         await Wait("document.activeElement.matches('dialog[open] button:not(.primary)')","cancel has keyboard focus");
@@ -112,9 +127,15 @@ partial class Checks
                 return kept;
             })()
             """)=="true","bulk instructions, editable text, third-party content and accessibility metadata stay intact");
+        await Click("#view-library [data-seg=mcp]");
+        await Wait("!!document.querySelector('.mk[data-market=mcp] .mk-card:not(.mk-skel)')", "MCP cards available");
+        await web.ExecuteScriptAsync("document.querySelector('.mk[data-market=mcp]').scrollIntoView()");
+        await Capture("mcp-recommendations");
         await Click("#view-library [data-seg=skills]");
         await Wait("document.querySelectorAll('#view-library .lib-skillmore').length===1", "one advanced section on Skills");
         await Capture("skills-light");
+        await web.ExecuteScriptAsync("document.querySelector('.mk[data-market=skills]').scrollIntoView()");
+        await Capture("skills-recommendations");
         await Click(".lib-skillroute");
         await Click(".lib-routemenu button:last-child");
         await Wait("document.body.innerText.includes('fixture-direct') && !document.body.innerText.includes('fixture-routed')", "only direct skills");
@@ -159,6 +180,7 @@ partial class Checks
         await home.NavigateManager("library");
         await Wait("!!document.querySelector('#view-library .lib-skillroute')?.offsetWidth", "narrow library restores Skills");
         await Capture("skills-dark");
+        CheckBrowserCorners();
         await Wait("performance.getEntriesByType('resource').every(r=>!/^https?:/.test(r.name) || new URL(r.name).origin===location.origin)","offline plugins, masking and skills use local assets");
         await home.NavigateManager("plugins");
         var core=web.CoreWebView2;

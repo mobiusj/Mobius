@@ -74,18 +74,24 @@
       }
     }
   }
-  function markIcon(box) {
-    const name=box.closest(".mk-card")?.querySelector(".mk-title")?.textContent?.toLowerCase() || "";
-    const icons={image:"▧",browser:"◎",search:"⌕",recognition:"◉",memory:"◈",sessions:"◷",settings:"⚙",mailbox:"✉",artifacts:"◇",github:"GH",playwright:"▶",context7:"C7"};
-    box.dataset.placeholder=Object.entries(icons).find(([key])=>name.includes(key))?.[1] || name.charAt(0).toUpperCase() || "✦";
-    const img=box.querySelector("img");
-    if(img?.complete && img.naturalWidth)img.dataset.loaded="1";
-  }
+  // Use the upstream artwork already embedded in the engine, even offline.
+  const projectIcons = new Map(Object.entries({
+    'magpie-community':'apple-touch-icon.png', github:'github.svg', openai:'openai.svg',
+    'vercel-labs':'vercel.svg', vercel:'vercel.svg', anthropics:'anthropic.svg',
+    microsoft:'microsoft-color.svg', google:'google-color.svg', googlecloudplatform:'googlecloud-color.svg',
+    cloudflare:'cloudflare-color.svg', huggingface:'huggingface-color.svg', ollama:'ollama.svg',
+    'deepseek-ai':'deepseek-color.svg', 'aws-samples':'aws.svg', awslabs:'aws.svg',
+    mistralai:'mistral-color.svg', cursor:'cursor.svg', facebookresearch:'meta-color.svg'
+  }));
+  window.mobiusProjectIcon = url => {
+    if (url === 'https://usemagpie.ai/favicon.png') return 'icons/apple-touch-icon.png';
+    const owner = /^https:\/\/github\.com\/([\w-]+)\.png\?size=96$/i.exec(url)?.[1];
+    const file = owner && projectIcons.get(owner.toLowerCase());
+    return file && 'icons/' + file;
+  };
   function visit(node) {
     adapt(node);
     if (node.nodeType !== Node.ELEMENT_NODE || node.matches(excluded)) return;
-    if(node.classList.contains("mk-icon"))markIcon(node);
-    else node.querySelectorAll(".mk-icon").forEach(markIcon);
     const tree = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     while (tree.nextNode()) adapt(tree.currentNode);
   }
@@ -395,11 +401,7 @@
       }
       html[data-mobius-theme="dark"] .mobius-review .plus {background:#153835;color:#a9efd5}
       html[data-mobius-theme="dark"] .mobius-review .minus {background:#432632;color:#ffb4bc}
-      body .mk-icon {position:relative;isolation:isolate;background:var(--sel)!important;color:var(--accent)}
-      body .mk-icon::before {content:'✦';display:grid;place-items:center;position:absolute;inset:0;font:bold 20px 'Segoe UI Symbol';z-index:-1}
-      body .mk-card .mk-icon[data-placeholder]::before {content:attr(data-placeholder);z-index:0;pointer-events:none}
-      body .mk-icon.mono::before, body .mk-icon:has(img[data-loaded])::before {content:none!important}
-      body .mk-icon img {background:transparent}
+      body .mk-icon.mono {color:var(--accent);background:var(--sel)}
       .mk-find .mobius-search {flex:none;white-space:nowrap;color:var(--accent);padding:4px 8px}
       .mobius-discovery:not([hidden]) {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
       .mobius-discovery [role=status] {flex:1 1 260px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
@@ -441,9 +443,10 @@
       html:root[data-mobius-theme] {background:transparent!important;--faint:var(--muted);--find-gap:12px}
       body.web.window,body.panel {
         background:var(--surface)!important; color:var(--fg); border-radius:20px;
-        clip-path:inset(0 round 20px); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card) 70%,transparent);
+        clip-path:inset(0 round 20px); box-shadow:inset 0 0 0 1px var(--line),inset 0 3px 10px #173a7010;
       }
       body.web.window .view {padding-inline:18px; padding-block:12px 16px}
+      body.web.window .lib-head.stuck::before {top:-12px;background:var(--bg);backdrop-filter:none}
       body.web.window :is(.list,.card,.sheet,.set-page .group,.pm-card,.pm-hero,.pm-rank) {border-radius:16px}
       body.web.window :is(.modal .dialog,dialog,.mk-sheet,.pm-detail) {border-radius:20px;box-shadow:0 18px 48px #101f4733}
       body.web.window dialog::backdrop,body.web.window .modal {background:#101f4745;border-radius:20px;backdrop-filter:none}
@@ -526,7 +529,6 @@
     `;
     document.head.append(style);
     document.title = 'Mobius';
-    document.addEventListener('load',e=>{if(e.target.matches?.('.mk-icon img'))e.target.dataset.loaded='1';},true);
     visit(document.body);
 
     new MutationObserver(changes => {

@@ -194,7 +194,33 @@ Edit-EngineFile 'gui/assets/plugins/library/client.js' @{
     'else if (e.key === "Enter") { clearTimeout(m.timer); fetchMarket(kind); }'='else if (e.key === "Enter" && !e.isComposing) { clearTimeout(m.timer); fetchMarket(kind, inp.value.trim()); }'
     'await fetchMarket("mcp");'='await fetchMarket("mcp", "");'
     'm.items = r.items || [];'='m.items = r.items || [];
-      if (!query) for (const x of m.items) { x.icon = ""; x.localPick = true; }'
+      if (!query) for (const x of m.items) x.localPick = true;'
+    'const fallback = () => { box.replaceChildren(el("span", "mk-mono", (name || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")); box.classList.add("mono"); };'='const fallback = () => {
+      const kind = box.closest("[data-market]")?.dataset.market || tab;
+      const path = {skills: GLYPH.skills, mcp: "M5 2v4m6-4v4M3 6h10v1a5 5 0 0 1-10 0zM8 12v2", pi: GLYPH.cmd, plugins: GLYPH.hook, claude: GLYPH.hook}[kind];
+      box.replaceChildren(svg(path || GLYPH.web, 22, 1.4));
+      box.classList.add("mono");
+    };'
+    'img.src = own ? "api/library/mcp-icon/" + encodeURIComponent(url.slice(4))'='const local = window.mobiusProjectIcon?.(url);
+    if (!local && url.startsWith("https:") && !window.mobiusDirectoryIcons) {
+      fallback(); return box;
+    }
+    if (!local && url.startsWith("https:")) {
+      fallback();
+      img.style.position = "absolute";
+      img.style.opacity = "0";
+      img.onload = () => {
+        box.classList.remove("mono");
+        box.querySelector("svg")?.remove();
+        img.style.removeProperty("position");
+        img.style.removeProperty("opacity");
+      };
+    }
+    img.src = local || (own ? "api/library/mcp-icon/" + encodeURIComponent(url.slice(4))'
+    ': "api/library/icon?u=" + encodeURIComponent(url);'=': "api/library/icon?u=" + encodeURIComponent(url));
+    if (local?.endsWith(".svg")) box.classList.add("svg");'
+    'if (own || img.dataset.again) return fallback();'='if (local || own || img.dataset.again) return fallback();'
+    'if (!name) box.querySelector("img").onerror'='if (!name && box.querySelector("img")) box.querySelector("img").onerror'
     'async function describeSkills() {'='async function describeSkills() {
     if (!market.skills.submitted) return;'
     'x.description ? "" : " wait"'='x.description || x.localPick ? "" : " wait"'

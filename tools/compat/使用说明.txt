@@ -1,4 +1,4 @@
-Mobius 3.1.1 兼容版 · Windows x64
+Mobius 3.1.2 兼容版 · Windows x64
 
 1. 按 Win+R 输入 winver，确认是 Windows 10 1809（内部版本 17763）或更新的 64 位系统。
 2. 右键 ZIP 选择“全部提取”，解压到新的本地文件夹，请保留所有子目录。不要单独复制 Mobius.exe。

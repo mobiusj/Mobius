@@ -11,7 +11,7 @@ $lab=(New-Item -ItemType Directory -Path "$qa/run-$([guid]::NewGuid().ToString('
 if(!$Compiler){$compiler=Get-ChildItem -Path "$env:LOCALAPPDATA/electron-builder/Cache/nsis-*/*/makensis.exe" | Select-Object -First 1 -ExpandProperty FullName}
 if(!$compiler){throw 'NSIS unavailable'}
 $src=(Resolve-Path src).Path
-$original=Get-Content -Raw tests/fixtures/setup-3.1.0.nsi
+$original=Get-Content -Raw tests/fixtures/setup-3.1.1.nsi
 $script=Get-Content -Raw installer/setup.nsi
 $token=Split-Path $lab -Leaf
 $reg="Software\MobiusSetupTest-$token"
@@ -23,12 +23,12 @@ if($previous.Contains('CurrentVersion\Uninstall') -or !$previous.Contains($reg) 
 if($script.Contains('CurrentVersion\Uninstall') -or !$script.Contains($reg) -or $script.Contains('$DESKTOP') -or $script.Contains('$SMPROGRAMS') -or $script.Contains('$LOCALAPPDATA')){throw 'Isolation preflight failed'}
 foreach($dir in 'menu','desktop','scratch','user','guard'){New-Item -ItemType Directory -Path "$lab/$dir" | Out-Null}
 Set-Content -LiteralPath "$lab/isolated.nsi" -Value $script -Encoding utf8
-foreach($version in '3.1.0','3.1.1'){
- $source=if($version -eq '3.1.0'){$OldRelease}else{$NewRelease}
+foreach($version in '3.1.1','3.1.2'){
+ $source=if($version -eq '3.1.1'){$OldRelease}else{$NewRelease}
  $hashes=Get-Content "$source/SHA256SUMS.txt"
  $rsa=[Security.Cryptography.RSA]::Create();try{$rsa.ImportFromPem([IO.File]::ReadAllText((Resolve-Path 'src/UpdateKey.pem')));if(!$rsa.VerifyData([IO.File]::ReadAllBytes("$source/SHA256SUMS.txt"),[IO.File]::ReadAllBytes("$source/SHA256SUMS.txt.sig"),[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pss)){throw 'Signature invalid'}}finally{$rsa.Dispose()}
  foreach($name in 'Mobius.exe',"Mobius-$version-Setup-x64.exe"){ $actual=(Get-FileHash "$source/$name").Hash.ToLowerInvariant(); if($hashes -notcontains "$actual  $name"){throw 'digest invalid'} }
- if($version -eq '3.1.0'){Set-Content -LiteralPath "$lab/isolated.nsi" -Value $previous -Encoding utf8}else{Set-Content -LiteralPath "$lab/isolated.nsi" -Value $script -Encoding utf8}
+ if($version -eq '3.1.1'){Set-Content -LiteralPath "$lab/isolated.nsi" -Value $previous -Encoding utf8}else{Set-Content -LiteralPath "$lab/isolated.nsi" -Value $script -Encoding utf8}
  $output="$lab/test-$version.exe"
  & $compiler '/V2' '/INPUTCHARSET' 'UTF8' '/DAPP=Mobius' "/DVERSION=$version" "/DVER4=$version.0" "/DSOURCE=$source" "/DOUTPUT=$output" "$lab/isolated.nsi"
  if($LASTEXITCODE -or !(Test-Path $output)){throw 'NSIS failed'}
@@ -46,19 +46,19 @@ function Invoke-UninstallCheck{ $exitCode=Invoke-LabProcess $un '/S'; for($j=0;$
 Confirm-Result (!(Test-Path $target) -and !(Test-Path $key)) 'isolated namespace clean'
 $sentinel="$lab\user\synthetic-profile.txt"; Set-Content $sentinel 'synthetic-preferences'; $original=(Get-FileHash $sentinel).Hash
 Set-Content "$lab\guard\keep.txt" 'test'
-$e=Invoke-LabProcess "$lab\test-3.1.1.exe" "/S /D=$lab\guard";Confirm-Result ($e -ne 0 -and !(Test-Path "$lab\guard\Mobius.exe") -and !(Test-Path $key)) 'nonempty unrelated directory refused'
-$e=Invoke-LabProcess "$lab\test-3.1.1.exe" "/S /D=$target";Confirm-Result ($e -eq 0) 'clean install in Chinese path with spaces';Confirm-Install '3.1.1' $new
+$e=Invoke-LabProcess "$lab\test-3.1.2.exe" "/S /D=$lab\guard";Confirm-Result ($e -ne 0 -and !(Test-Path "$lab\guard\Mobius.exe") -and !(Test-Path $key)) 'nonempty unrelated directory refused'
+$e=Invoke-LabProcess "$lab\test-3.1.2.exe" "/S /D=$target";Confirm-Result ($e -eq 0) 'clean install in Chinese path with spaces';Confirm-Install '3.1.2' $new
 $e=Invoke-LabProcess $app '--self-test';Confirm-Result ($e -eq 0) 'installed app self-test'
 Invoke-UninstallCheck
-$e=Invoke-LabProcess "$lab\test-3.1.0.exe" "/S /D=$target";Confirm-Result ($e -eq 0) '3.1.0 install';Confirm-Install '3.1.0' $old
-$lock=[IO.File]::Open($app,'Open','Read','Read');try{$e=Invoke-LabProcess "$lab\test-3.1.1.exe" "/S /D=$target" 18000}finally{$lock.Dispose()};Confirm-Result ($e -ne 0 -and (Get-FileHash $app).Hash -eq $old) 'locked upgrade refused, prior payload intact'; Confirm-Install '3.1.0' $old
-$e=Invoke-LabProcess "$lab\test-3.1.1.exe" "/S /D=$target";Confirm-Result ($e -eq 0) 'in-place upgrade';Confirm-Install '3.1.1' $new
-$e=Invoke-LabProcess "$lab\test-3.1.1.exe" "/S /D=$target";Confirm-Result ($e -eq 0) 'same version reinstall';Confirm-Install '3.1.1' $new
+$e=Invoke-LabProcess "$lab\test-3.1.1.exe" "/S /D=$target";Confirm-Result ($e -eq 0) '3.1.1 install';Confirm-Install '3.1.1' $old
+$lock=[IO.File]::Open($app,'Open','Read','Read');try{$e=Invoke-LabProcess "$lab\test-3.1.2.exe" "/S /D=$target" 18000}finally{$lock.Dispose()};Confirm-Result ($e -ne 0 -and (Get-FileHash $app).Hash -eq $old) 'locked upgrade refused, prior payload intact'; Confirm-Install '3.1.1' $old
+$e=Invoke-LabProcess "$lab\test-3.1.2.exe" "/S /D=$target";Confirm-Result ($e -eq 0) 'in-place upgrade';Confirm-Install '3.1.2' $new
+$e=Invoke-LabProcess "$lab\test-3.1.2.exe" "/S /D=$target";Confirm-Result ($e -eq 0) 'same version reinstall';Confirm-Install '3.1.2' $new
 $e=Invoke-LabProcess $app '--self-test';Confirm-Result ($e -eq 0) 'upgraded app self-test'
 $lock=[IO.File]::Open($app,'Open','Read','Read')
 try {
     $e=Invoke-LabProcess $un '/S'
     Start-Sleep -Milliseconds 1200
-    Confirm-Install '3.1.1' $new
+    Confirm-Install '3.1.2' $new
 } finally { $lock.Dispose() }
 Set-Content "$target\keep.txt" 'synthetic';Invoke-UninstallCheck; Confirm-Result ((Test-Path "$target\keep.txt") -and (Get-FileHash $sentinel).Hash -eq $original) 'unrelated file and synthetic profile retained'

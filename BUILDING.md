@@ -46,7 +46,7 @@ pwsh -NoProfile -File ./publish.ps1
 pwsh -NoProfile -File ./publish-compat.ps1
 ~~~
 
-脚本生成独立目录版，在单文件解压路径不可用的条件下运行隐藏窗口自检，通过后写出 `dist/Mobius-3.1.1-Compat-x64.zip` 和 SHA-256 文件。兼容版自带 .NET，使用软件渲染、减少动效，保留更新检查，升级需完整解压新版。内嵌网页仍需 WebView2。请勿将目录版的 Mobius.exe 单独用于安装器或更新服务。
+脚本生成独立目录版，在单文件解压路径不可用的条件下运行隐藏窗口自检，通过后写出 `dist/Mobius-3.1.2-Compat-x64.zip` 和 SHA-256 文件。兼容版自带 .NET，使用软件渲染、减少动效，保留更新检查，升级需完整解压新版。内嵌网页仍需 WebView2。请勿将目录版的 Mobius.exe 单独用于安装器或更新服务。
 
 在目标电脑完整解压后，双击“启动自检.cmd”。代码 2 表示文件不全，3 表示系统不满足要求，16 表示找不到 WebView2，17 表示网页环境初始化或目录检查失败，18 表示自检临时目录不可用。自检通过后先从托盘退出旧版，再打开兼容版。
 
@@ -71,7 +71,7 @@ foreach ($flow in 'home','shell','trend','cost','allowance','timeline','privacy'
 }
 ~~~
 
-测试命令分派见 [Program.cs](tests/Program.cs)。[安装升级测试](tests/InstallerUpgrade.ps1) 需要传入 OldRelease 与 NewRelease 两个目录，分别包含受信任的 3.1.0 和 3.1.1 程序、安装器与签名清单。历史安装模板位于 [测试夹具](tests/fixtures/setup-3.1.0.nsi)，无需访问维护者的 Git 历史。脚本将目录、快捷方式和卸载登记重定向到测试位置。
+测试命令分派见 [Program.cs](tests/Program.cs)。[安装升级测试](tests/InstallerUpgrade.ps1) 需要传入 OldRelease 与 NewRelease 两个目录，分别包含受信任的 3.1.1 和 3.1.2 程序、安装器与签名清单。历史安装模板位于 [测试夹具](tests/fixtures/setup-3.1.1.nsi)，无需访问维护者的 Git 历史。脚本将目录、快捷方式和卸载登记重定向到测试位置。
 
 ## 维护和复用
 

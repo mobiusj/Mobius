@@ -7,6 +7,7 @@ public partial class Shell
     void ExternalAccessPage()
     {
         Add(UpdateCard());
+        DirectorySettings();
         var panel=Card("项目权限");
         try
         {

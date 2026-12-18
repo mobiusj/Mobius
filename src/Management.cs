@@ -88,6 +88,7 @@ public partial class Shell
     Task? initializing;
     int generation;
     int navigating;
+    bool directoryIcons;
     TaskCompletionSource<string>? ready;
 
     string requested="agents";
@@ -204,6 +205,7 @@ public partial class Shell
         {
             if(browser!=null) { slot.Children.Remove(browser); browser.Dispose(); }
             browser=NewBrowser();
+            WorkspaceCorners.Attach(browser);
             slot.Children.Insert(0,browser);
             initializing=InitializeManager(browser,key=="subscriptions"?"providers":key);
         }
@@ -216,7 +218,8 @@ public partial class Shell
             var encoded=JsonSerializer.Serialize(key);
             ready=new(TaskCreationOptions.RunContinuationsAsynchronously);
             var pending=ready.Task;
-            await web.ExecuteScriptAsync(BrowserAppearance()+$"void window.mobiusNavigate({encoded},{current})");
+            directoryIcons=ReadDirectoryPreference();
+            await web.ExecuteScriptAsync(BrowserAppearance()+$"window.mobiusDirectoryIcons={JsonSerializer.Serialize(directoryIcons)};void window.mobiusNavigate({encoded},{current})");
             var active=await pending.WaitAsync(TimeSpan.FromSeconds(12));
             if(current!=generation)return;
             if(active!=key && !(key=="subscriptions" && active=="providers"))
@@ -226,7 +229,7 @@ public partial class Shell
             }
             workspaceMessage.Visibility=Visibility.Collapsed;
             web.Visibility=Visibility.Visible;
-            ShowPluginConsent();
+            RestorePluginAccess();
         }
         catch(Exception e)
         {
@@ -257,6 +260,12 @@ public partial class Shell
         var core=web.CoreWebView2;
         core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All,CoreWebView2WebResourceRequestSourceKinds.All);
         core.WebResourceRequested+=(_,args)=> {
+            if(Uri.TryCreate(args.Request.Uri,UriKind.Absolute,out var icon) && icon.AbsolutePath=="/api/library/icon" &&
+                (!directoryIcons || HideProjects || web!=browser))
+            {
+                args.Response=environment.CreateWebResourceResponse(null,403,"Offline","");
+                return;
+            }
             if(Uri.TryCreate(args.Request.Uri,UriKind.Absolute,out var target) && IsPluginDirectory(target) &&
                 !(directoryAllowed && !HideProjects && browser==web && web.IsVisible && requested=="plugins" && page=="插件"))
             {
@@ -302,7 +311,7 @@ public partial class Shell
             requested=key;
             page=section.Title;
             DrawNav();
-            ShowPluginConsent();
+            RestorePluginAccess();
         };
         using var script=new StreamReader(typeof(Shell).Assembly.GetManifestResourceStream("Mobius.Workspace.js")!);
         await core.AddScriptToExecuteOnDocumentCreatedAsync(await script.ReadToEndAsync());
