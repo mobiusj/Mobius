@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Mobius.ico</ApplicationIcon>
+    <PlatformTarget>x64</PlatformTarget>
+    <Version>3.1.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Mobius</Product>
+    <Company>Mobius</Company>
+    <DebugType>none</DebugType>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="../.build/notices/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../pins/magpie.json" LogicalName="Mobius.MagpiePin" />
+    <EmbeddedResource Include="Workspace.js" LogicalName="Mobius.Workspace.js" />
+    <EmbeddedResource Include="UpdateSource.txt" LogicalName="Mobius.UpdateSource" />
+    <EmbeddedResource Include="UpdateKey.pem" LogicalName="Mobius.UpdateKey" />
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <PackageReference Include="YamlDotNet" Version="[16.3.0]" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="[1.0.3650.58]" GeneratePathProperty="true" />
+    <Content Include="../.build/engine/Mobius.Core.dll" Link="Mobius.Core.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../.build/engine/presets.json" Link="engine/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../.build/engine/mihomo.exe" Link="engine/mihomo.exe" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../licenses/*.txt;../LICENSE" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(PkgMicrosoft_Web_WebView2)/LICENSE.txt" Link="licenses/WebView2.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(PkgMicrosoft_Web_WebView2)/NOTICE.txt" Link="licenses/WebView2-Notice.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckWorkspaceEngine" BeforeTargets="PrepareForBuild;Publish">
+    <Error Condition="Exists('$(MSBuildProjectDirectory)/../.build/engine/Mobius.Core.pending')"
+           Text="Workspace engine build incomplete. Rebuild the pinned Magpie engine." />
+  </Target>
+</Project>
